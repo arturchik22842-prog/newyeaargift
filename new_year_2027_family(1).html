@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым 2027 годом!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-crimson-deep: #5a0b16;
+      --bg-crimson-mid: #8b1223;
+      --bg-crimson-bright: #a6192e;
+      --gold: #f5d07a;
+      --gold-dark: #c9973e;
+      --cream: #fff8eb;
+      --card-bg: rgba(74, 8, 18, 0.78);
+      --border-gold: rgba(245, 208, 122, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      color: var(--cream);
+      background-color: var(--bg-crimson-deep);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(255, 214, 130, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(255, 214, 130, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 50% 80%, rgba(180, 28, 48, 0.55) 0%, transparent 55%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(245, 208, 122, 0.045) 0px,
+          rgba(245, 208, 122, 0.045) 2px,
+          transparent 2px,
+          transparent 28px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(245, 208, 122, 0.045) 0px,
+          rgba(245, 208, 122, 0.045) 2px,
+          transparent 2px,
+          transparent 28px
+        ),
+        linear-gradient(160deg, var(--bg-crimson-bright) 0%, var(--bg-crimson-mid) 42%, var(--bg-crimson-deep) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Canvas для падающего снега */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Декоративные новогодние элементы на фоне */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .decor-item {
+      position: absolute;
+      opacity: 0.22;
+      filter: drop-shadow(0 0 18px rgba(245, 208, 122, 0.35));
+      user-select: none;
+    }
+
+    .decor-santa {
+      top: 7%;
+      left: 3%;
+      width: clamp(140px, 18vw, 260px);
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+
+    .decor-snowman {
+      bottom: 4%;
+      right: 2%;
+      width: clamp(130px, 16vw, 230px);
+      animation: swaySlow 7s ease-in-out infinite;
+    }
+
+    .decor-reindeer-right {
+      top: 18%;
+      right: 3%;
+      width: clamp(120px, 15vw, 210px);
+      animation: floatSlow 10s ease-in-out infinite reverse;
+    }
+
+    .decor-tree-left {
+      bottom: 2%;
+      left: 1%;
+      width: clamp(140px, 17vw, 240px);
+      opacity: 0.26;
+    }
+
+    .decor-stars {
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90vw;
+      height: 90vh;
+      opacity: 0.16;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-14px) translateX(8px); }
+    }
+
+    @keyframes swaySlow {
+      0%, 100% { transform: rotate(-2deg) translateY(0px); }
+      50% { transform: rotate(2deg) translateY(-6px); }
+    }
+
+    /* Основной контент */
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 20px 84px;
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 54px;
+      padding: 20px 12px;
+    }
+
+    .hero-year {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      background: rgba(90, 11, 22, 0.55);
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(6px);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 6.2vw, 4.7rem);
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--gold);
+      text-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.45),
+        0 0 36px rgba(245, 208, 122, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .hero-subtitle {
+      font-family: 'Marck Script', cursive;
+      font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+      color: var(--cream);
+      opacity: 0.95;
+      max-width: 680px;
+      margin: 0 auto;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Сетка карточек */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    @media (max-width: 820px) {
+      .gallery {
+        grid-template-columns: 1fr;
+        gap: 26px;
+      }
+      .wrapper {
+        padding: 36px 14px 64px;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-gold);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.42),
+        inset 0 0 0 1px rgba(255, 248, 235, 0.08);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold);
+      box-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.5),
+        0 0 28px rgba(245, 208, 122, 0.22);
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #3d060e;
+      overflow: hidden;
+      border-bottom: 2px solid var(--border-gold);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .wish {
+      padding: 24px 26px 26px;
+      font-size: 0.99rem;
+      line-height: 1.7;
+      color: var(--cream);
+      text-align: center;
+      font-weight: 400;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 64px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(245, 208, 122, 0.28);
+      color: var(--gold);
+      font-family: 'Marck Script', cursive;
+      font-size: 1.6rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .decor-item {
+        animation: none !important;
+      }
+      .card {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Декоративный фон: Дед Мороз с оленями, снеговик, ёлка, звёзды -->
+  <div class="bg-decor" aria-hidden="true">
+    <!-- Дед Мороз в санях с оленем -->
+    <svg class="decor-item decor-santa" viewBox="0 0 320 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#f5d07a">
+        <!-- Сани -->
+        <path d="M22 92 C28 112, 86 112, 108 98 L116 84 C98 92, 54 92, 34 78 Z"/>
+        <path d="M16 108 Q64 124 118 106" stroke="#f5d07a" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <!-- Дед Мороз -->
+        <circle cx="62" cy="54" r="11"/>
+        <path d="M51 50 L62 32 L73 50 Z"/>
+        <circle cx="62" cy="30" r="3.5"/>
+        <path d="M46 86 C46 68, 78 68, 78 86 Z"/>
+        <!-- Мешок -->
+        <ellipse cx="42" cy="76" rx="11" ry="14"/>
+        <!-- Упряжь -->
+        <path d="M114 82 Q158 70 198 78" stroke="#f5d07a" stroke-width="2.5" fill="none"/>
+        <!-- Олень -->
+        <ellipse cx="222" cy="80" rx="22" ry="11"/>
+        <path d="M236 74 L248 54 L256 58 L244 78 Z"/>
+        <ellipse cx="256" cy="54" rx="10" ry="6"/>
+        <!-- Рога -->
+        <path d="M250 48 L242 32 M246 40 L236 38 M254 48 L262 31 M258 39 L268 37" stroke="#f5d07a" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Ноги -->
+        <path d="M206 88 L196 108 M216 90 L214 110 M230 90 L238 108 M238 86 L252 104" stroke="#f5d07a" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+    <!-- Олень справа -->
+    <svg class="decor-item decor-reindeer-right" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#f5d07a">
+        <ellipse cx="86" cy="112" rx="34" ry="18"/>
+        <path d="M62 102 L48 68 L62 64 L78 96 Z"/>
+        <ellipse cx="50" cy="64" rx="15" ry="9"/>
+        <path d="M46 55 L34 32 M40 44 L26 42 M54 55 L64 32 M60 44 L72 40" stroke="#f5d07a" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M62 126 L56 160 M76 128 L76 160 M98 128 L104 160 M112 124 L126 156" stroke="#f5d07a" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="122" cy="108" r="5"/>
+      </g>
+    </svg>
+
+    <!-- Снеговик -->
+    <svg class="decor-item decor-snowman" viewBox="0 0 180 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#fff8eb">
+        <circle cx="90" cy="176" r="48"/>
+        <circle cx="90" cy="112" r="34"/>
+        <circle cx="90" cy="62" r="24"/>
+      </g>
+      <g fill="#f5d07a">
+        <!-- Шляпа-ведро -->
+        <rect x="66" y="40" width="48" height="7" rx="3"/>
+        <path d="M72 40 L76 16 L104 16 L108 40 Z"/>
+        <!-- Шарф -->
+        <rect x="68" y="80" width="44" height="10" rx="5"/>
+        <path d="M100 88 L112 120 L101 124 L92 90 Z"/>
+        <!-- Нос-морковка -->
+        <path d="M90 61 L114 66 L90 70 Z"/>
+        <!-- Пуговицы -->
+        <circle cx="90" cy="108" r="4"/>
+        <circle cx="90" cy="124" r="4"/>
+        <circle cx="90" cy="160" r="4.5"/>
+        <circle cx="90" cy="178" r="4.5"/>
+      </g>
+    </svg>
+
+    <!-- Новогодняя ёлка -->
+    <svg class="decor-item decor-tree-left" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#f5d07a">
+        <polygon points="100,14 110,34 132,34 114,48 121,68 100,56 79,68 86,48 68,34 90,34"/>
+        <polygon points="100,50 48,118 152,118"/>
+        <polygon points="100,90 36,168 164,168"/>
+        <polygon points="100,130 22,218 178,218"/>
+        <rect x="86" y="218" width="28" height="32" rx="4"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Снег -->
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="wrapper">
+    <header class="hero">
+      <div class="hero-year">Семья • Тепло • 2027</div>
+      <h1>С Новым 2027 годом!</h1>
+      <p class="hero-subtitle">Самым дорогим и любимым — с теплом, благодарностью и лучшими пожеланиями</p>
+    </header>
+
+    <section class="gallery">
+      <article class="card">
+        <div class="photo-frame">
+          <img src="4BgRiHlp.jpg" alt="Семейное фото" loading="lazy" />
+        </div>
+        <p class="wish">
+          Пусть 2027 год принесёт в дом ещё больше поводов для гордости и счастливых улыбок. Крепкого здоровья, уверенности в каждом новом шаге и исполнения самых смелых планов. Пусть рядом всегда будут поддержка, тепло и искренняя радость за успехи друг друга.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="photo-frame">
+          <img src="U-exl11m.jpg" alt="Семейное фото" loading="lazy" />
+        </div>
+        <p class="wish">
+          Пусть наступающий год будет щедрым на большие победы, приятные сюрпризы и новые горизонты. Пусть все мечты легко воплощаются в жизнь, а в доме всегда царят уют, гармония и достаток. Каждый день пусть дарит лёгкость, вдохновение и благополучие.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="photo-frame">
+          <img src="7txeNVei.jpg" alt="Семейное фото" loading="lazy" />
+        </div>
+        <p class="wish">
+          Пусть всегда сохраняется та самая душевная атмосфера, когда хорошо и спокойно просто быть вместе. Побольше тёплых встреч, весёлых общих историй и времени друг для друга. Пусть забота и любовь согревают в любую погоду.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="photo-frame">
+          <img src="GJYe1rrC.jpg" alt="Семейное фото" loading="lazy" />
+        </div>
+        <p class="wish">
+          Пусть новый год наполнит каждый день энергией, звонким смехом и хорошим настроением. Ярких открытий, неиссякаемых сил и крепкого здоровья на весь год вперёд. Пусть впереди ждут только добрые перемены и светлые моменты.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="photo-frame">
+          <img src="SPZcgerl.jpg" alt="Семейное фото" loading="lazy" />
+        </div>
+        <p class="wish">
+          Пусть в 2027 году жизнь будет такой же сладкой, солнечной и щедрой, как самые лучшие летние дни. Мира в душе, прекрасного самочувствия и побольше поводов радоваться простым мелочам. Пусть каждый день приносит тепло, спокойствие и улыбку.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="photo-frame">
+          <img src="FmN_6xRn.jpg" alt="Семейное фото" loading="lazy" />
+        </div>
+        <p class="wish">
+          Пусть никогда не пропадает умение радоваться настоящему моменту, мечтать и отдыхать душой. Безоблачного счастья, искреннего смеха и настоящей гармонии в доме. С Новым годом — пусть он станет по-настоящему особенным!
+        </p>
+      </article>
+    </section>
+
+    <footer>
+      С любовью к самой лучшей семье — с Новым 2027 годом!
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let flakes = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function createFlakes() {
+        const count = Math.min(110, Math.floor((width * height) / 14000));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.8 + 1,
+          speedY: Math.random() * 0.9 + 0.35,
+          drift: Math.random() * 0.6 - 0.3,
+          alpha: Math.random() * 0.55 + 0.35,
+          wobble: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+          ctx.fill();
+
+          if (!prefersReduced) {
+            f.wobble += 0.015;
+            f.y += f.speedY;
+            f.x += f.drift + Math.sin(f.wobble) * 0.35;
+
+            if (f.y > height + 10) {
+              f.y = -10;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width + 10) f.x = -10;
+            if (f.x < -10) f.x = width + 10;
+          }
+        }
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+
+      resize();
+      createFlakes();
+      draw();
+
+      window.addEventListener('resize', () => {
+        resize();
+        createFlakes();
+      });
+    })();
+  </script>
+</body>
+</html>
